@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XO Game</title>
+<style>
+    body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: #f0f0f0;
+  }
+  
+  .container {
+    text-align: center;
+  }
+  
+  .board {
+    display: flex;
+    flex-wrap: wrap;
+    width: 180px;
+    margin: 20px auto;
+    border: 2px solid #333;
+    background-color: #fff;
+  }
+  
+  .box {
+    display: flex;
+    box-sizing: border-box;
+    width: 60px;
+    height: 60px;
+    justify-content: center;
+    align-items: center;
+    font-size:25px;
+    cursor: pointer;
+    border: 1px solid #ccc;
+  }
+  .status {
+    margin-top: 20px;
+    font-size: 30px;
+  }
+  
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>XO Game</h1>
+  <div class="board" id="board">
+    <div class="box" data-index="0"></div>
+    <div class="box" data-index="1"></div>
+    <div class="box" data-index="2"></div>
+    <div class="box" data-index="3"></div>
+    <div class="box" data-index="4"></div>
+    <div class="box" data-index="5"></div>
+    <div class="box" data-index="6"></div>
+    <div class="box" data-index="7"></div>
+    <div class="box" data-index="8"></div>
+  </div>
+  <div class="status" id="status"></div>
+</div>
+
+<script>
+
+const board = document.getElementById('board');
+const status = document.getElementById('status');
+
+let gameState = ['', '', '', '', '', '', '', '', ''];
+let currentPlayer = 'X';
+let gameActive = true;
+
+
+const winningConditions = [ [0, 1, 2],[3, 4, 5],[6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6] ];
+
+function boxClick(event) 
+{
+      const clickedbox = event.target;
+      const clickedboxIndex = parseInt(clickedbox.getAttribute('data-index'));
+
+      if (gameState[clickedboxIndex] !== '' || !gameActive) 
+      {
+        return;
+      }
+
+      gameState[clickedboxIndex] = currentPlayer;
+      clickedbox.textContent = currentPlayer;
+
+
+      if (checkWin()) 
+      {
+        status.textContent = `${currentPlayer} wins!`;
+        gameActive = false;
+        return;
+      }
+      if (!gameState.includes('')) {
+        status.textContent = 'Draw!';
+        gameActive = false;
+        return;
+      }
+      currentPlayer = currentPlayer === 'X' ? 'O' : 'X';
+}
+
+function checkWin() 
+{
+  return winningConditions.some(condition => {
+    return condition.every(index => {
+      return gameState[index] === currentPlayer;
+    });
+  });
+}
+
+document.querySelectorAll('.box').forEach(box => {
+    box.textContent = '';
+    box.classList.remove('X','O');
+  });
+board.addEventListener('click', boxClick);
+
+
+</script>
+</body>
+</html>
+
+  
